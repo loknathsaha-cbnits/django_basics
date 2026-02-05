@@ -1,13 +1,15 @@
 # from django.shortcuts import render
 # from django.http import JsonResponse
 from students.models import Student
-from .serializers import StudentSerializer, EmployeesSerializer
+from .serializers import EmployeesSerializer, StudentSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
 from employees.models import Employees
 from django.http import Http404
+
+from rest_framework import mixins, generics
 
 @api_view(['GET', 'POST'])     #decorator
 def studentView(request):    #function based views
@@ -86,3 +88,17 @@ class EmployeesDetailView(APIView):
         self.get_object(pk).delete()
         return Response(status=status.HTTP_202_ACCEPTED)
 
+class Employees(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
+    queryset = Employees.objects.all()
+    serializer_class = EmployeesSerializer
+
+    def get(self, request):
+        return self.list(request)
+    
+
+    def post(self, request):
+        return self.create(request)
+    
+
+class EmployeeDetail(generics.GenericAPIView):
+    pass
